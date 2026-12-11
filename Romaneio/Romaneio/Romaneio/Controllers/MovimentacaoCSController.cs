@@ -22,10 +22,10 @@ namespace Romaneio.Controllers
             _MovimentacaoCSRepositorio = movimentacaorepositorio;
 
         }
-        public ActionResult Index(string MARCANTE = "")
+        public ActionResult Index( string MARCANTE = "")
         {
             MovimentacaoCSViewModel view = new MovimentacaoCSViewModel();
-
+           
             string PATIO = Session["Patio"].ToString();
             view.TIPOS_EMBALAGENS = _DadosRepositorio.TiposEmbalagens().ToList();
             view.LISTA_MOTIVO = _MovimentacaoCSRepositorio.ConsultarMotivo().ToList();
@@ -35,14 +35,13 @@ namespace Romaneio.Controllers
             {
                 Marcante DadosMarcante = _MovimentacaoCSRepositorio.ConsultarMarcante(MARCANTE);
 
-                if (DadosMarcante != null)
+                if (DadosMarcante.AUTONUM_CEXP == 0 && DadosMarcante.AUTONUM_CARGA > 0)
                 {
 
-                    if (DadosMarcante.AUTONUM_CEXP == 0 && DadosMarcante.AUTONUM_CARGA > 0)
+                    MovimentacaoCSViewModel Dados = _MovimentacaoCSRepositorio.ConsultarCS(DadosMarcante.AUTONUM_CARGA);
 
+                    if (DadosMarcante != null)
                     {
-                        MovimentacaoCSViewModel Dados = _MovimentacaoCSRepositorio.ConsultarCS(DadosMarcante.AUTONUM_CARGA);
-
                         view.BL = Dados.BL;
                         view.QTD_MARCANTE = DadosMarcante.VOLUMES;
                         view.QTD_EMBALAGEM = DadosMarcante.VOLUMES;
@@ -66,117 +65,32 @@ namespace Romaneio.Controllers
                             view.ITEM = Dados.ITEM;
 
                         }
-
                     }
-
-                    else
-                    {
-                        //CARGA DE EXPORTACAO
-                        DadosMarcante = _MovimentacaoCSRepositorio.ConsultarMarcanteInventArmazem(MARCANTE);
-                        view.BL = DadosMarcante.BL;
-                        view.LOTE = DadosMarcante.LOTE;
-                        view.MERCADORIA = DadosMarcante.MERCADORIA;
-                        view.ENT_DESOVA = DadosMarcante.DATA_ENTRADA;
-                        view.IMPORTADOR = DadosMarcante.IMPORTADOR;
-                        view.EMBALAGEM = DadosMarcante.EMBALAGEM;
-
-                        view.QTD_MARCANTE = DadosMarcante.QTDE;
-                        view.QTD_EMBALAGEM = DadosMarcante.QTDE;
-                        view.QTD_LOCAL = DadosMarcante.QTDE;
-                        view.AUTONUM_CS_YARD = DadosMarcante.AUTONUMCS;
-                        view.LOCAL = DadosMarcante.DESCR_ARMAZEM + " - " + DadosMarcante.POSICAO;
-                        view.ARMAZEM = 0;
-                    }
-
                 }
-                else
+                else 
                 {
                     //CARGA DE EXPORTACAO
                     DadosMarcante = _MovimentacaoCSRepositorio.ConsultarMarcanteInventArmazem(MARCANTE);
-                    if (DadosMarcante != null)
-                    {
                     view.BL = DadosMarcante.BL;
-                    view.LOTE = DadosMarcante.LOTE;
+                    view.LOTE = DadosMarcante.LOTE ;
                     view.MERCADORIA = DadosMarcante.MERCADORIA;
-                    view.ENT_DESOVA = DadosMarcante.DATA_ENTRADA;
+                    view.ENT_DESOVA = DadosMarcante.DATA_ENTRADA; 
                     view.IMPORTADOR = DadosMarcante.IMPORTADOR;
                     view.EMBALAGEM = DadosMarcante.EMBALAGEM;
-
+ 
                     view.QTD_MARCANTE = DadosMarcante.QTDE;
                     view.QTD_EMBALAGEM = DadosMarcante.QTDE;
                     view.QTD_LOCAL = DadosMarcante.QTDE;
                     view.AUTONUM_CS_YARD = DadosMarcante.AUTONUMCS;
                     view.LOCAL = DadosMarcante.DESCR_ARMAZEM + " - " + DadosMarcante.POSICAO;
                     view.ARMAZEM = 0;
-                    }
-                    else
-                    {
-                        TempData["MensagemErro"] = "Marcante não encontrado.";
-                    }
-
                 }
+
             }
+
 
             return View(view);
         }
-
-        //if (MARCANTE != "")
-        //{
-        //    Marcante DadosMarcante = _MovimentacaoCSRepositorio.ConsultarMarcante(MARCANTE);
-
-        //    if (DadosMarcante.AUTONUM_CEXP == 0 && DadosMarcante.AUTONUM_CARGA > 0)
-        //    {
-
-        //        MovimentacaoCSViewModel Dados = _MovimentacaoCSRepositorio.ConsultarCS(DadosMarcante.AUTONUM_CARGA);
-
-        //        if (DadosMarcante != null)
-        //        {
-        //            view.BL = Dados.BL;
-        //            view.QTD_MARCANTE = DadosMarcante.VOLUMES;
-        //            view.QTD_EMBALAGEM = DadosMarcante.VOLUMES;
-        //            view.QTD_LOCAL = DadosMarcante.VOLUMES;
-        //            view.AUTONUM_CS_YARD = DadosMarcante.AUTONUM_CS_YARD;
-        //            view.ID_CONTEINER = DadosMarcante.ID_CONTEINER_IMPRESSO;
-        //            view.LOTE = DadosMarcante.LOTE_IMPRESSO;
-        //            view.LOCAL = _MovimentacaoCSRepositorio.ConsultarArmazem(DadosMarcante.ARMAZEM_REC);
-        //            view.ARMAZEM = DadosMarcante.ARMAZEM_REC;
-        //            view.LISTA_ITENS = _MovimentacaoCSRepositorio.ConsultarItens(DadosMarcante.LOTE_IMPRESSO, MARCANTE, DadosMarcante.AUTONUM_CS_YARD).ToList();
-
-        //            Dados = _MovimentacaoCSRepositorio.ConsultarLote(DadosMarcante.LOTE_IMPRESSO, MARCANTE);
-        //            if (Dados != null)
-        //            {
-        //                view.MERCADORIA = Dados.MERCADORIA;
-        //                view.MARCA = Dados.MARCA;
-        //                view.ENT_DESOVA = Dados.ENT_DESOVA;
-        //                view.ID_CONTEINER = Dados.ID_CONTEINER;
-        //                view.IMO = Dados.IMO;
-        //                view.MOV_AGEND = Dados.MOV_AGEND;
-        //                view.ITEM = Dados.ITEM;
-
-        //            }
-        //        }
-        //    }
-        //    else 
-        //    {
-        //        //CARGA DE EXPORTACAO
-        //        DadosMarcante = _MovimentacaoCSRepositorio.ConsultarMarcanteInventArmazem(MARCANTE);
-        //        view.BL = DadosMarcante.BL;
-        //        view.LOTE = DadosMarcante.LOTE ;
-        //        view.MERCADORIA = DadosMarcante.MERCADORIA;
-        //        view.ENT_DESOVA = DadosMarcante.DATA_ENTRADA; 
-        //        view.IMPORTADOR = DadosMarcante.IMPORTADOR;
-        //        view.EMBALAGEM = DadosMarcante.EMBALAGEM;
-
-        //        view.QTD_MARCANTE = DadosMarcante.QTDE;
-        //        view.QTD_EMBALAGEM = DadosMarcante.QTDE;
-        //        view.QTD_LOCAL = DadosMarcante.QTDE;
-        //        view.AUTONUM_CS_YARD = DadosMarcante.AUTONUMCS;
-        //        view.LOCAL = DadosMarcante.DESCR_ARMAZEM + " - " + DadosMarcante.POSICAO;
-        //        view.ARMAZEM = 0;
-        //    }
-
-        //}
-
 
         private void AplicarSelecaoItemUnico(MovimentacaoCSViewModel view)
         {
@@ -266,7 +180,7 @@ namespace Romaneio.Controllers
             {
                 var query = _MovimentacaoCSRepositorio.CarregaDadosItem(ITEM);
 
-
+ 
                 if (query == null)
                 {
                     retornoJson.Mensagem = "Conteiner não encontrado";
@@ -303,20 +217,20 @@ namespace Romaneio.Controllers
 
             IEnumerable<Historico> dados = _MovimentacaoCSRepositorio.Carrega_Hist(Marcante);
 
-            return PartialView("Historico", dados);
+            return PartialView("Historico", dados);  
 
         }
 
 
         public ActionResult CargasCT(int autonumArmazensIpa, string cntrArmazem)
-        {
-
+        {    
+ 
             ConteinersDTO view = new ConteinersDTO();
             view.CARGA_CT = _MovimentacaoCSRepositorio.CarregaCargasCT(cntrArmazem).ToList();
             view.DESCR_ARMAZEM = cntrArmazem;
             view.AUTONUM_ARMAZENS_IPA = autonumArmazensIpa;
 
-            return View("CargasCntrCT", view);
+            return View("CargasCntrCT", view);  
 
         }
 
@@ -324,13 +238,13 @@ namespace Romaneio.Controllers
         {
             return _MovimentacaoCSRepositorio.CarregaLacresCT(AUTONUM_ARMAZENS_IPA);
         }
-
+        
         public ActionResult CarregaLacresCT(int AUTONUM_ARMAZENS_IPA)
         {
             var dados = ObterLacres(AUTONUM_ARMAZENS_IPA);
 
             ViewBag.AutonumArmazem = AUTONUM_ARMAZENS_IPA;
-            return PartialView("Lacres", dados);
+            return PartialView("Lacres", dados); 
 
         }
 
@@ -358,7 +272,7 @@ namespace Romaneio.Controllers
         }
 
         [HttpPost]
-        public JsonResult ExcluirLacreCT(int AUTONUM_LACRE)
+        public JsonResult ExcluirLacreCT(int AUTONUM_LACRE )
         {
             if (Session["Logado"] == null)
             {
